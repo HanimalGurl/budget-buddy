@@ -17,7 +17,9 @@ interface MonthlyComparisonProps {
   transactions: Transaction[];
 }
 
-export function MonthlyComparison({ transactions }: Readonly<MonthlyComparisonProps>) {
+export function MonthlyComparison({
+  transactions,
+}: Readonly<MonthlyComparisonProps>) {
   const monthlyTotals = transactions.reduce(
     (acc, transaction) => {
       const month = transaction.date.substring(0, 7); // YYYY-MM

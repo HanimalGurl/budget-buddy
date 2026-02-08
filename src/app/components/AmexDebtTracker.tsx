@@ -10,7 +10,10 @@ interface AmexDebtTrackerProps {
   readonly onTogglePaid: (id: string) => void;
 }
 
-export function AmexDebtTracker({ debts, onTogglePaid }: Readonly<AmexDebtTrackerProps>) {
+export function AmexDebtTracker({
+  debts,
+  onTogglePaid,
+}: Readonly<AmexDebtTrackerProps>) {
   const totalDebt = debts.reduce(
     (sum, debt) => sum + (debt.paid ? 0 : debt.amount),
     0,

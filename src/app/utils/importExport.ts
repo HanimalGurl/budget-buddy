@@ -219,29 +219,27 @@ export const exportCurrentData = (
   const sortedTransactions = filteredTransactions;
   sortedTransactions.sort((a, b) => b.date.localeCompare(a.date));
 
-  const transactionData = sortedTransactions
-    .map((t) => ({
-      Date: t.date,
-      Description: t.description,
-      Amount: `£${t.amount.toFixed(2)}`,
-      Category: t.category,
-      Type: t.type.charAt(0).toUpperCase() + t.type.slice(1),
-    }));
+  const transactionData = sortedTransactions.map((t) => ({
+    Date: t.date,
+    Description: t.description,
+    Amount: `£${t.amount.toFixed(2)}`,
+    Category: t.category,
+    Type: t.type.charAt(0).toUpperCase() + t.type.slice(1),
+  }));
 
   const sortedAmexDebts = amexDebts;
   sortedAmexDebts.sort((a, b) =>
     b.statementDate.localeCompare(a.statementDate),
   );
 
-  const amexData = sortedAmexDebts
-    .map((d) => ({
-      "Statement Date": d.statementDate,
-      "Due Date": d.dueDate,
-      "Total Amount": `£${d.amount.toFixed(2)}`,
-      "Current Month": `£${d.currentMonthPortion.toFixed(2)}`,
-      "Next Month": `£${d.nextMonthPortion.toFixed(2)}`,
-      Status: d.paid ? "Paid ✓" : "Pending",
-    }));
+  const amexData = sortedAmexDebts.map((d) => ({
+    "Statement Date": d.statementDate,
+    "Due Date": d.dueDate,
+    "Total Amount": `£${d.amount.toFixed(2)}`,
+    "Current Month": `£${d.currentMonthPortion.toFixed(2)}`,
+    "Next Month": `£${d.nextMonthPortion.toFixed(2)}`,
+    Status: d.paid ? "Paid ✓" : "Pending",
+  }));
 
   const workbook = XLSX.utils.book_new();
 

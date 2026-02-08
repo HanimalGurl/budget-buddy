@@ -24,7 +24,9 @@ interface AddTransactionDialogProps {
   readonly onAdd: (transaction: Omit<Transaction, "id">) => void;
 }
 
-export function AddTransactionDialog({ onAdd }: Readonly<AddTransactionDialogProps>) {
+export function AddTransactionDialog({
+  onAdd,
+}: Readonly<AddTransactionDialogProps>) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split("T")[0],

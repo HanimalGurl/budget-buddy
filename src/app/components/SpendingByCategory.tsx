@@ -25,7 +25,9 @@ const COLORS = [
   "#f97316", // orange
 ];
 
-export function SpendingByCategory({ transactions }: Readonly<SpendingByCategoryProps>) {
+export function SpendingByCategory({
+  transactions,
+}: Readonly<SpendingByCategoryProps>) {
   const expenses = transactions.filter((t) => t.type === "expense");
 
   const categoryTotals = expenses.reduce(
