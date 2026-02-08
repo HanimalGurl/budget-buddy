@@ -45,7 +45,7 @@ export const mockTransactions: Transaction[] = [
     id: "6",
     date: "2026-01-15",
     description: "Monthly Salary",
-    amount: 5000,
+    amount: 100,
     category: "Salary",
     type: "income",
   },

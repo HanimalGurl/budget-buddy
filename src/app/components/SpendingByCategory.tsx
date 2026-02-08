@@ -79,10 +79,10 @@ export function SpendingByCategory({
               fill="#8884d8"
               dataKey="value"
             >
-              {data.map(({ name, value }) => (
+              {data.map((_, index) => (
                 <Cell
-                  key={name}
-                  fill={COLORS[data.indexOf({ name, value }) % COLORS.length]}
+                  key={`cell-${index}`}
+                  fill={COLORS[index % COLORS.length]}
                 />
               ))}
             </Pie>
