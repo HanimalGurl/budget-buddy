@@ -125,6 +125,23 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
         const data = e.target?.result;
         const workbook = XLSX.read(data, { type: "binary" });
 
+        // Helper function to parse date from Excel (can be number or string)
+        const parseExcelDate = (date: any): string => {
+          if (typeof date === "number") {
+            // Excel serial date: 0 = Jan 1, 1900
+            const excelDate = new Date((date - 25569) * 86400 * 1000);
+            return excelDate.toISOString().split("T")[0];
+          } else if (typeof date === "string") {
+            // Already a string, ensure it's in YYYY-MM-DD format
+            const parsed = new Date(date);
+            if (!isNaN(parsed.getTime())) {
+              return parsed.toISOString().split("T")[0];
+            }
+            return date;
+          }
+          return new Date().toISOString().split("T")[0];
+        };
+
         const transactions: Omit<Transaction, "id">[] = [];
         const amexDebts: Omit<AmexDebt, "id">[] = [];
 
@@ -136,7 +153,7 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
           jsonData.forEach((row: any) => {
             if (row.Date && row.Description && row.Amount && row.Type) {
               transactions.push({
-                date: row.Date,
+                date: parseExcelDate(row.Date),
                 description: row.Description,
                 amount: Number.parseFloat(row.Amount as string),
                 category: row.Category || "Other",
@@ -155,8 +172,8 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
           jsonData.forEach((row: any) => {
             if (row.StatementDate && row.DueDate && row.TotalAmount) {
               amexDebts.push({
-                statementDate: row.StatementDate,
-                dueDate: row.DueDate,
+                statementDate: parseExcelDate(row.StatementDate),
+                dueDate: parseExcelDate(row.DueDate),
                 amount: Number.parseFloat(row.TotalAmount),
                 currentMonthPortion: Number.parseFloat(
                   row.CurrentMonthPortion || row.TotalAmount,
