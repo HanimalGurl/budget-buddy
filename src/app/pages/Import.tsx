@@ -75,13 +75,15 @@ export function Import() {
   };
 
   const handleExport = () => {
+    let filterText: string;
+    if (exportFilter === "month") {
+      filterText = "this pay period";
+    } else if (exportFilter === "year") {
+      filterText = "this year";
+    } else {
+      filterText = "all time";
+    }
     exportCurrentData(transactions, amexDebts, exportFilter, currentPeriod);
-    const filterText =
-      exportFilter === "month"
-        ? "this pay period"
-        : exportFilter === "year"
-          ? "this year"
-          : "all time";
     toast.success(`Exported data for ${filterText}!`);
   };
 

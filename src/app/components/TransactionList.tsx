@@ -6,14 +6,14 @@ import { Badge } from "./ui/badge";
 import { Trash2, TrendingUp, TrendingDown } from "lucide-react";
 
 interface TransactionListProps {
-  transactions: Transaction[];
-  onDelete: (id: string) => void;
+  readonly transactions: readonly Transaction[];
+  readonly onDelete: (id: string) => void;
 }
 
 export function TransactionList({
   transactions,
   onDelete,
-}: TransactionListProps) {
+}: Readonly<TransactionListProps>) {
   if (transactions.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">

@@ -21,10 +21,10 @@ import { EXPENSE_CATEGORIES, type Transaction } from "../types";
 import { Plus } from "lucide-react";
 
 interface AddTransactionDialogProps {
-  onAdd: (transaction: Omit<Transaction, "id">) => void;
+  readonly onAdd: (transaction: Omit<Transaction, "id">) => void;
 }
 
-export function AddTransactionDialog({ onAdd }: AddTransactionDialogProps) {
+export function AddTransactionDialog({ onAdd }: Readonly<AddTransactionDialogProps>) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split("T")[0],
@@ -34,7 +34,7 @@ export function AddTransactionDialog({ onAdd }: AddTransactionDialogProps) {
     type: "expense" as "income" | "expense",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!formData.description || !formData.amount) {
@@ -44,7 +44,7 @@ export function AddTransactionDialog({ onAdd }: AddTransactionDialogProps) {
     onAdd({
       date: formData.date,
       description: formData.description,
-      amount: parseFloat(formData.amount),
+      amount: Number.parseFloat(formData.amount),
       category: formData.category,
       type: formData.type,
     });

@@ -3,7 +3,7 @@ import { BudgetSummaryCard } from "../components/BudgetSummaryCard";
 import { AmexDebtTracker } from "../components/AmexDebtTracker";
 import { PayPeriodNavigator } from "../components/PayPeriodNavigator";
 import { mockTransactions, mockAmexDebts } from "../data/mockData";
-import type { AmexDebt, Transaction } from "../types";
+import type { AmexDebt } from "../types";
 import {
   getCurrentPayPeriod,
   isInPayPeriod,
@@ -11,12 +11,10 @@ import {
 } from "../utils/dateUtils";
 
 export function Dashboard() {
-  const [transactions, setTransactions] =
-    useState<Transaction[]>(mockTransactions);
   const [amexDebts, setAmexDebts] = useState<AmexDebt[]>(mockAmexDebts);
   const [currentPeriod, setCurrentPeriod] = useState(getCurrentPayPeriod());
 
-  const currentPeriodTransactions = transactions.filter((t) =>
+  const currentPeriodTransactions = mockTransactions.filter((t) =>
     isInPayPeriod(t.date, currentPeriod),
   );
 

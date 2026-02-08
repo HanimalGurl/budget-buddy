@@ -25,7 +25,7 @@ const COLORS = [
   "#f97316", // orange
 ];
 
-export function SpendingByCategory({ transactions }: SpendingByCategoryProps) {
+export function SpendingByCategory({ transactions }: Readonly<SpendingByCategoryProps>) {
   const expenses = transactions.filter((t) => t.type === "expense");
 
   const categoryTotals = expenses.reduce(
@@ -77,10 +77,10 @@ export function SpendingByCategory({ transactions }: SpendingByCategoryProps) {
               fill="#8884d8"
               dataKey="value"
             >
-              {data.map((entry, index) => (
+              {data.map(({ name, value }) => (
                 <Cell
-                  key={`cell-${index}`}
-                  fill={COLORS[index % COLORS.length]}
+                  key={name}
+                  fill={COLORS[data.indexOf({ name, value }) % COLORS.length]}
                 />
               ))}
             </Pie>

@@ -22,10 +22,10 @@ import { CreditCard } from "lucide-react";
 import { getAmexDueDate } from "../utils/dateUtils";
 
 interface AddAmexDebtDialogProps {
-  onAdd: (debt: Omit<AmexDebt, "id">) => void;
+  readonly onAdd: (debt: Omit<AmexDebt, "id">) => void;
 }
 
-export function AddAmexDebtDialog({ onAdd }: AddAmexDebtDialogProps) {
+export function AddAmexDebtDialog({ onAdd }: Readonly<AddAmexDebtDialogProps>) {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     statementDate: new Date().toISOString().split("T")[0],
@@ -34,21 +34,21 @@ export function AddAmexDebtDialog({ onAdd }: AddAmexDebtDialogProps) {
     currentMonthPortion: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!formData.amount || !formData.currentMonthPortion) {
       return;
     }
 
-    const totalAmount = parseFloat(formData.amount);
-    const currentPortion = parseFloat(formData.currentMonthPortion);
+    const totalAmount = Number.parseFloat(formData.amount);
+    const currentPortion = Number.parseFloat(formData.currentMonthPortion);
 
     onAdd({
       statementDate: formData.statementDate,
       dueDate: getAmexDueDate(
         formData.statementDate,
-        parseInt(formData.dueDay),
+        Number.parseInt(formData.dueDay),
       ),
       amount: totalAmount,
       paid: false,

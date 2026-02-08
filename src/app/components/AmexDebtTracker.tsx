@@ -6,11 +6,11 @@ import { format } from "date-fns";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface AmexDebtTrackerProps {
-  debts: AmexDebt[];
-  onTogglePaid: (id: string) => void;
+  readonly debts: readonly AmexDebt[];
+  readonly onTogglePaid: (id: string) => void;
 }
 
-export function AmexDebtTracker({ debts, onTogglePaid }: AmexDebtTrackerProps) {
+export function AmexDebtTracker({ debts, onTogglePaid }: Readonly<AmexDebtTrackerProps>) {
   const totalDebt = debts.reduce(
     (sum, debt) => sum + (debt.paid ? 0 : debt.amount),
     0,
@@ -48,9 +48,10 @@ export function AmexDebtTracker({ debts, onTogglePaid }: AmexDebtTrackerProps) {
             </p>
           ) : (
             debts.map((debt) => (
-              <div
+              <button
                 key={debt.id}
-                className="flex items-center justify-between p-3 border border-pink-100 rounded-xl hover:bg-pink-50/50 transition-colors cursor-pointer"
+                type="button"
+                className="flex items-center justify-between w-full p-3 border border-pink-100 rounded-xl hover:bg-pink-50/50 transition-colors cursor-pointer text-left"
                 onClick={() => onTogglePaid(debt.id)}
               >
                 <div className="flex items-center gap-3">
@@ -76,7 +77,7 @@ export function AmexDebtTracker({ debts, onTogglePaid }: AmexDebtTrackerProps) {
                 >
                   {debt.paid ? "Paid" : "Pending"}
                 </Badge>
-              </div>
+              </button>
             ))
           )}
         </div>

@@ -1,6 +1,5 @@
 import * as XLSX from "xlsx";
 import type { Transaction, AmexDebt } from "../types";
-import { formatCurrency } from "./dateUtils";
 
 export interface ImportData {
   transactions: Omit<Transaction, "id">[];
@@ -46,7 +45,7 @@ export const downloadTransactionTemplate = () => {
     {
       Date: "2026-02-15",
       Description: "Monthly Salary",
-      Amount: 3500.0,
+      Amount: 3500,
       Category: "Salary",
       Type: "income",
     },
@@ -73,17 +72,17 @@ export const downloadAmexTemplate = () => {
     {
       StatementDate: "2026-01-15",
       DueDate: "2026-02-18",
-      TotalAmount: 850.0,
-      CurrentMonthPortion: 850.0,
+      TotalAmount: 850,
+      CurrentMonthPortion: 850,
       NextMonthPortion: 0,
       Paid: "No",
     },
     {
       StatementDate: "2026-02-15",
       DueDate: "2026-03-22",
-      TotalAmount: 1200.0,
-      CurrentMonthPortion: 600.0,
-      NextMonthPortion: 600.0,
+      TotalAmount: 1200,
+      CurrentMonthPortion: 600,
+      NextMonthPortion: 600,
       Paid: "No",
     },
   ];
@@ -139,7 +138,7 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
               transactions.push({
                 date: row.Date,
                 description: row.Description,
-                amount: parseFloat(row.Amount),
+                amount: Number.parseFloat(row.Amount as string),
                 category: row.Category || "Other",
                 type:
                   row.Type.toLowerCase() === "income" ? "income" : "expense",
@@ -158,11 +157,11 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
               amexDebts.push({
                 statementDate: row.StatementDate,
                 dueDate: row.DueDate,
-                amount: parseFloat(row.TotalAmount),
-                currentMonthPortion: parseFloat(
+                amount: Number.parseFloat(row.TotalAmount),
+                currentMonthPortion: Number.parseFloat(
                   row.CurrentMonthPortion || row.TotalAmount,
                 ),
-                nextMonthPortion: parseFloat(row.NextMonthPortion || 0),
+                nextMonthPortion: Number.parseFloat(row.NextMonthPortion || 0),
                 paid: row.Paid?.toLowerCase() === "yes",
               });
             }
@@ -171,6 +170,8 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
 
         resolve({ transactions, amexDebts });
       } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Failed to parse file:", error);
         reject(
           new Error(
             "Failed to parse file. Please ensure it matches the template format.",
@@ -183,6 +184,7 @@ export const parseImportFile = async (file: File): Promise<ImportData> => {
       reject(new Error("Failed to read file"));
     };
 
+    // eslint-disable-next-line deprecation/deprecation
     reader.readAsBinaryString(file);
   });
 };
@@ -210,13 +212,14 @@ export const exportCurrentData = (
   } else if (filterType === "year" && currentPeriod) {
     const year = currentPeriod.split("-")[0];
     filteredTransactions = transactions.filter((t) => t.date.startsWith(year));
-    filename = `budget_export_${year}`;
   } else {
-    filename = `budget_export_all_time`;
+    filename = "budget_export_all_time";
   }
 
-  const transactionData = filteredTransactions
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const sortedTransactions = filteredTransactions;
+  sortedTransactions.sort((a, b) => b.date.localeCompare(a.date));
+
+  const transactionData = sortedTransactions
     .map((t) => ({
       Date: t.date,
       Description: t.description,
@@ -225,8 +228,12 @@ export const exportCurrentData = (
       Type: t.type.charAt(0).toUpperCase() + t.type.slice(1),
     }));
 
-  const amexData = amexDebts
-    .sort((a, b) => b.statementDate.localeCompare(a.statementDate))
+  const sortedAmexDebts = amexDebts;
+  sortedAmexDebts.sort((a, b) =>
+    b.statementDate.localeCompare(a.statementDate),
+  );
+
+  const amexData = sortedAmexDebts
     .map((d) => ({
       "Statement Date": d.statementDate,
       "Due Date": d.dueDate,

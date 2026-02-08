@@ -17,7 +17,7 @@ interface SpendingOverTimeProps {
   transactions: Transaction[];
 }
 
-export function SpendingOverTime({ transactions }: SpendingOverTimeProps) {
+export function SpendingOverTime({ transactions }: Readonly<SpendingOverTimeProps>) {
   const dailyTotals = transactions.reduce(
     (acc, transaction) => {
       const date = transaction.date;

@@ -1,4 +1,6 @@
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 
+/* stylelint-disable at-rule-no-unknown */
 @source '../**/*.{js,ts,jsx,tsx}';
+/* stylelint-enable at-rule-no-unknown */
