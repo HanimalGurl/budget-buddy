@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { BudgetSummaryCard } from "../components/BudgetSummaryCard";
+import { AmexDebtTracker } from "../components/AmexDebtTracker";
+import { PayPeriodNavigator } from "../components/PayPeriodNavigator";
+import { mockTransactions, mockAmexDebts } from "../data/mockData";
+import type { AmexDebt, Transaction } from "../types";
+import {
+  getCurrentPayPeriod,
+  isInPayPeriod,
+  formatPayPeriod,
+} from "../utils/dateUtils";
+
+export function Dashboard() {
+  const [transactions, setTransactions] =
+    useState<Transaction[]>(mockTransactions);
+  const [amexDebts, setAmexDebts] = useState<AmexDebt[]>(mockAmexDebts);
+  const [currentPeriod, setCurrentPeriod] = useState(getCurrentPayPeriod());
+
+  const currentPeriodTransactions = transactions.filter((t) =>
+    isInPayPeriod(t.date, currentPeriod),
+  );
+
+  const totalIncome = currentPeriodTransactions
+    .filter((t) => t.type === "income")
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const totalExpenses = currentPeriodTransactions
+    .filter((t) => t.type === "expense")
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const totalAmexDebt = amexDebts
+    .filter((d) => !d.paid)
+    .reduce((sum, d) => sum + d.currentMonthPortion, 0);
+
+  const availableBalance = totalIncome - totalExpenses - totalAmexDebt;
+
+  const handleTogglePaid = (id: string) => {
+    setAmexDebts((debts) =>
+      debts.map((debt) =>
+        debt.id === id ? { ...debt, paid: !debt.paid } : debt,
+      ),
+    );
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            Dashboard
+          </h2>
+          <p className="text-gray-600 mt-1">
+            Pay Period: {formatPayPeriod(currentPeriod)}
+          </p>
+        </div>
+        <PayPeriodNavigator
+          currentPeriod={currentPeriod}
+          onPeriodChange={setCurrentPeriod}
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <BudgetSummaryCard
+          title="Total Income"
+          amount={totalIncome}
+          icon="income"
+          trend={5}
+        />
+        <BudgetSummaryCard
+          title="Total Expenses"
+          amount={totalExpenses}
+          icon="expense"
+          trend={-2}
+        />
+        <BudgetSummaryCard
+          title="Available Balance"
+          amount={availableBalance}
+          icon="balance"
+        />
+        <BudgetSummaryCard
+          title="Amex Due This Month"
+          amount={totalAmexDebt}
+          icon="amex"
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <AmexDebtTracker debts={amexDebts} onTogglePaid={handleTogglePaid} />
+
+        <div className="space-y-4">
+          {/* Placeholder for recent transactions or other widgets */}
+        </div>
+      </div>
+    </div>
+  );
+}
