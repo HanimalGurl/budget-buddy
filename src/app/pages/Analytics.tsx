@@ -1,15 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SpendingByCategory } from "../components/SpendingByCategory";
 import { SpendingOverTime } from "../components/SpendingOverTime";
 import { MonthlyComparison } from "../components/MonthlyComparison";
 import { PayPeriodNavigator } from "../components/PayPeriodNavigator";
-import { mockTransactions } from "../data/mockData";
+import { transactionService } from "../services/transactionService";
 import type { Transaction } from "../types";
 import { getCurrentPayPeriod, isInPayPeriod } from "../utils/dateUtils";
+import { toast } from "sonner";
 
 export function Analytics() {
-  const [transactions] = useState<Transaction[]>(mockTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currentPeriod, setCurrentPeriod] = useState(getCurrentPayPeriod());
+
+  // Load data from API on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const txns = await transactionService.getAll();
+        setTransactions(txns);
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Failed to load transactions",
+        );
+      }
+    };
+
+    loadData();
+  }, []);
 
   const filteredTransactions = transactions.filter((t) =>
     isInPayPeriod(t.date, currentPeriod),

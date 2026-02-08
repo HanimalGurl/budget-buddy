@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BudgetSummaryCard } from "../components/BudgetSummaryCard";
 import { AmexDebtTracker } from "../components/AmexDebtTracker";
 import { PayPeriodNavigator } from "../components/PayPeriodNavigator";
-import { mockTransactions, mockAmexDebts } from "../data/mockData";
-import type { AmexDebt } from "../types";
+import { transactionService } from "../services/transactionService";
+import { amexDebtService } from "../services/amexDebtService";
+import type { AmexDebt, Transaction } from "../types";
 import {
   getCurrentPayPeriod,
   isInPayPeriod,
@@ -11,10 +12,35 @@ import {
 } from "../utils/dateUtils";
 
 export function Dashboard() {
-  const [amexDebts, setAmexDebts] = useState<AmexDebt[]>(mockAmexDebts);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [amexDebts, setAmexDebts] = useState<AmexDebt[]>([]);
   const [currentPeriod, setCurrentPeriod] = useState(getCurrentPayPeriod());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const currentPeriodTransactions = mockTransactions.filter((t) =>
+  // Load data from API on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        const [txns, debts] = await Promise.all([
+          transactionService.getAll(),
+          amexDebtService.getAll(),
+        ]);
+        setTransactions(txns);
+        setAmexDebts(debts);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  const currentPeriodTransactions = transactions.filter((t) =>
     isInPayPeriod(t.date, currentPeriod),
   );
 
@@ -32,13 +58,39 @@ export function Dashboard() {
 
   const availableBalance = totalIncome - totalExpenses - totalAmexDebt;
 
-  const handleTogglePaid = (id: string) => {
-    setAmexDebts((debts) =>
-      debts.map((debt) =>
-        debt.id === id ? { ...debt, paid: !debt.paid } : debt,
-      ),
-    );
+  const handleTogglePaid = async (id: string) => {
+    try {
+      const debt = amexDebts.find((d) => d.id === id);
+      if (!debt) return;
+
+      const updated = await amexDebtService.update(id, {
+        paid: !debt.paid,
+      });
+
+      setAmexDebts((debts) => debts.map((d) => (d.id === id ? updated : d)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update debt");
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-lg text-gray-600">Loading dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-red-600">
+          <p className="text-lg font-bold">Error loading data</p>
+          <p>{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

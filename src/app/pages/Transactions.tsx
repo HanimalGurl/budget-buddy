@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -9,38 +9,73 @@ import { TransactionList } from "../components/TransactionList";
 import { AddTransactionDialog } from "../components/AddTransactionDialog";
 import { AddAmexDebtDialog } from "../components/AddAmexDebtDialog";
 import { PayPeriodNavigator } from "../components/PayPeriodNavigator";
-import { mockTransactions, mockAmexDebts } from "../data/mockData";
+import { transactionService } from "../services/transactionService";
+import { amexDebtService } from "../services/amexDebtService";
 import type { Transaction, AmexDebt } from "../types";
 import { getCurrentPayPeriod, isInPayPeriod } from "../utils/dateUtils";
+import { toast } from "sonner";
 
 export function Transactions() {
-  const [transactions, setTransactions] =
-    useState<Transaction[]>(mockTransactions);
-  const [amexDebts, setAmexDebts] = useState<AmexDebt[]>(mockAmexDebts);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [amexDebts, setAmexDebts] = useState<AmexDebt[]>([]);
   const [currentPeriod, setCurrentPeriod] = useState(getCurrentPayPeriod());
+
+  // Load data from API on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [txns, debts] = await Promise.all([
+          transactionService.getAll(),
+          amexDebtService.getAll(),
+        ]);
+        setTransactions(txns);
+        setAmexDebts(debts);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to load data");
+      }
+    };
+
+    loadData();
+  }, []);
 
   const filteredTransactions = transactions.filter((t) =>
     isInPayPeriod(t.date, currentPeriod),
   );
 
-  const handleAddTransaction = (transaction: Omit<Transaction, "id">) => {
-    const newTransaction: Transaction = {
-      ...transaction,
-      id: Date.now().toString(),
-    };
-    setTransactions([...transactions, newTransaction]);
+  const handleAddTransaction = async (transaction: Omit<Transaction, "id">) => {
+    try {
+      const newTransaction = await transactionService.create(transaction);
+      setTransactions([...transactions, newTransaction]);
+      toast.success("Transaction added");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to add transaction",
+      );
+    }
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    setTransactions(transactions.filter((t) => t.id !== id));
+  const handleDeleteTransaction = async (id: string) => {
+    try {
+      await transactionService.delete(id);
+      setTransactions(transactions.filter((t) => t.id !== id));
+      toast.success("Transaction deleted");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to delete transaction",
+      );
+    }
   };
 
-  const handleAddAmexDebt = (debt: Omit<AmexDebt, "id">) => {
-    const newDebt: AmexDebt = {
-      ...debt,
-      id: Date.now().toString(),
-    };
-    setAmexDebts([...amexDebts, newDebt]);
+  const handleAddAmexDebt = async (debt: Omit<AmexDebt, "id">) => {
+    try {
+      const newDebt = await amexDebtService.create(debt);
+      setAmexDebts([...amexDebts, newDebt]);
+      toast.success("Amex debt added");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to add amex debt",
+      );
+    }
   };
 
   return (
